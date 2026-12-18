@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Maliyet Defteri">
+<meta name="description" content="Mutfak ve pastane için reçete maliyet hesaplayıcı, kap gramajı, satış fiyatı ve kâr marjı takip defteri.">
+<title>Mutfak Maliyet Defteri</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c2410c'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='34' fill='%23ffffff'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf6ef;--card:#fff;--ink:#2a2420;--muted:#7a6f66;--line:#e8dfd1;
+  --acc:#c2410c;--acc-ink:#fff;--soft:#fdeee4;--ok:#2f7d4f;--ok-bg:#e8f5ee;
+  --warn:#9a5b00;--warn-bg:#fef4e2;--bad:#b42318;--bad-bg:#fdecec;--r:14px
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#1b1713;--card:#26211c;--ink:#f3ece3;--muted:#a89c8f;--line:#3a322a;
+    --acc:#f08a4b;--acc-ink:#1b1713;--soft:#3a2a20;--ok:#6cc58f;--ok-bg:#1e3326;
+    --warn:#f5b95f;--warn-bg:#382b18;--bad:#f1867b;--bad-bg:#3a1d1b
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.wrap{max-width:940px;margin:0 auto;padding:12px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.top h1{font-size:22px}
+.top h1 span{color:var(--acc)}
+.tabs{display:flex;gap:6px;margin-top:10px}
+.tab{flex:1;padding:10px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 15px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.tab.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+main{max-width:940px;margin:0 auto;padding:16px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;margin-bottom:12px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.btn.sm{padding:5px 10px;min-height:34px;font-size:13px}
+.btn.dng{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.span2{grid-column:span 2}
+.span3{grid-column:span 3}
+@media (max-width:640px){
+  .grid4{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .span2,.span3{grid-column:span 2}
+}
+
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:400 15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;min-height:40px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:80px}
+
+.prev{margin:10px 0;font-size:13px;color:var(--muted);min-height:18px}
+.prev b{color:var(--acc)}
+
+.bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.bar input[type="search"]{flex:2;min-width:170px}
+.bar select{flex:1;min-width:175px;max-width:255px}
+@media (max-width:560px){.bar select{max-width:none}}
+
+.subbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.alpha-bar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.alpha-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 9px;font:600 12px Inter,sans-serif;cursor:pointer;min-height:28px}
+.alpha-btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.grp-hd{font:700 13px Fraunces,serif;color:var(--acc);padding:6px 4px 4px;margin-top:8px;border-bottom:1px dashed var(--line);margin-bottom:8px}
+.grp-hd:first-child{margin-top:0}
+
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.row .grow{flex:1;min-width:0}
+.row b{display:block;overflow-wrap:anywhere}
+small,.mut{color:var(--muted);font-size:12.5px}
+.r{text-align:right;white-space:nowrap}
+.r b{color:var(--acc)}
+.act{display:flex;flex-direction:column;gap:4px}
+@media (max-width:560px){.row{flex-wrap:wrap}.r{text-align:left}.act{flex-direction:row;width:100%}}
+
+.empty{text-align:center;padding:36px 16px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.empty .btn{margin-top:12px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rc{cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;transition:border-color .15s;display:flex;flex-direction:column;justify-content:space-between}
+.rc:hover{border-color:var(--acc)}
+.rc h3{font-size:17px;margin-bottom:4px}
+.rc p{margin:0 0 10px;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc .n{display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed var(--line);padding-top:8px}
+.rc .n b{font-size:18px;color:var(--acc);font-family:Fraunces,serif}
+.rc .tag{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok)}
+.rc .tag.loss{background:var(--bad-bg);color:var(--bad)}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.chips input{width:92px}
+
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font:600 13px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);text-align:right;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+.tw{overflow-x:auto}
+.err{color:var(--bad);font-size:12px;display:block}
+
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tot > div{background:var(--soft);border-radius:12px;padding:12px 14px}
+.tot small{display:block}
+.tot b{font:700 22px Fraunces,serif;color:var(--acc)}
+.tot .subnote{font-size:12px;color:var(--muted);margin-top:2px;display:block}
+.tot .big{grid-column:span 2;background:var(--acc)}
+.tot .big small,.tot .big b{color:var(--acc-ink)}
+
+.det-box{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px}
+.det-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.det-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.det-item{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.det-item span{display:block;font-size:11.5px;color:var(--muted)}
+.det-item strong{font-size:15px;color:var(--ink)}
+.det-item.ok strong{color:var(--ok)}
+.det-item.bad strong{color:var(--bad)}
+.det-rem{margin-top:8px;padding:9px 12px;border-radius:9px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.det-rem.has{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(154,91,0,.2)}
+.det-rem.ok{background:var(--ok-bg);color:var(--ok);border:1px solid rgba(47,125,79,.2)}
+.det-rem.bad{background:var(--bad-bg);color:var(--bad);border:1px solid rgba(180,35,24,.2)}
+
+.steps{white-space:pre-wrap;overflow-wrap:anywhere}
+.ln{display:grid;grid-template-columns:1fr 90px 80px 90px 36px;gap:8px;align-items:center;margin-bottom:8px}
+.ln select:first-child{grid-column:1}
+.lc{text-align:right;font-weight:600;font-size:14px}
+@media (max-width:640px){.ln{grid-template-columns:1fr 1fr 1fr 36px}.ln select:first-child{grid-column:1/-1}.ln .lc{grid-column:3}}
+.x{border:0;background:transparent;color:var(--bad);font-size:18px;cursor:pointer;min-height:36px}
+.back{background:none;border:0;color:var(--acc);font:600 14px Inter,sans-serif;cursor:pointer;padding:4px 0;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px}
+.hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:6px}
+.hd h2{font-size:24px;margin:0}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.48);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal-bg.on{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-box h3{font-size:19px;margin-bottom:8px}
+.modal-box p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.io-sec{border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:12px;margin-bottom:12px}
+.io-sec h4{margin:0 0 4px;font-size:14px;font-family:Inter,sans-serif}
+.io-sec p{margin:0 0 10px;font-size:12.5px}
+.imp-prev{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:10px;font-size:13px}
+.store{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="top">
+    <h1>Mutfak <span>Maliyet</span> Defteri</h1>
+    <div class="btns">
+      <span class="store" id="store">Tarayıcıda kayıtlı</span>
+      <button class="btn sm" data-act="io-open" title="Verileri yedekle (JSON) veya yedekten geri yükle">Yedek / Aktar</button>
+      <button class="btn sm" data-act="exp-all-x" title="Malzemeler ve tüm reçeteler Excel">Tümü · Excel</button>
+      <button class="btn sm" data-act="exp-all-p" title="Malzemeler ve tüm reçeteler PDF">Tümü · PDF</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tab-ing" data-act="tab" data-v="ing">Malzemeler</button>
+    <button class="tab" id="tab-rec" data-act="tab" data-v="rec">Reçeteler</button>
+  </div>
+</div></header>
+
+<main id="app"></main>
+<div id="toast" role="status"></div>
+
+<!-- Onay Penceresi -->
+<div class="modal-bg" id="ov">
+  <div class="modal-box" style="max-width:380px">
+    <p id="ov-msg" style="color:var(--ink);font-size:14.5px;margin-bottom:16px"></p>
+    <div class="btns" style="justify-content:flex-end">
+      <button class="btn" id="ov-no">Vazgeç</button>
+      <button class="btn pri" id="ov-yes">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- İçe / Dışa Aktarma (Yedekleme) Penceresi -->
+<div class="modal-bg" id="io-ov">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3>Yedekle &amp; İçe/Dışa Aktar</h3>
+      <button class="x" data-act="io-close" aria-label="Kapat">✕</button>
+    </div>
+    <p>Verileriniz tarayıcınızda saklanır. Veri kaybını önlemek, başka cihaza taşımak veya daha sonra düzenlemeye devam etmek için yedek dosyası (.json) kullanabilirsiniz.</p>
+
+    <div class="io-sec">
+      <h4>1. Dışa Aktar (Tam Yedek İndir)</h4>
+      <p>Tüm malzemeleri, reçeteleri, kap gramajlarını, satış fiyatlarını ve kâr ayarlarını tek bir yedek dosyası olarak indirir.</p>
+      <button class="btn pri sm" data-act="backup-export">Yedek dosyasını indir (.json)</button>
+    </div>
+
+    <div class="io-sec" style="margin-bottom:0">
+      <h4>2. İçe Aktar (Yedekten Geri Yükle)</h4>
+      <p>Daha önce indirdiğiniz <b>.json</b> yedek dosyasını seçerek verilerinizi geri yükleyin.</p>
+      <input type="file" id="imp-file" accept=".json,application/json" style="display:none">
+      <button class="btn sm" data-act="backup-pick">Yedek dosyası seç (.json)</button>
+      <div id="imp-area"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script>
+/* ---------- Yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const nf=(n,a=2,b=2)=>n.toLocaleString('tr-TR',{minimumFractionDigits:a,maximumFractionDigits:b});
+const money=(n,a=2,b=2)=>(n<0?'-₺':'₺')+nf(Math.abs(n),a,b);
+const tl=(n,a=2,b=2)=>(n<0?'-':'')+nf(Math.abs(n),a,b)+' TL';
+const qf=n=>nf(n,0,2);
+const byName=(a,b)=>a.name.localeCompare(b.name,'tr');
+const fname=s=>(String(s).replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'dosya');
+
+function formatDateTime(d=new Date()){
+  const p=n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function fileDateTime(d=new Date()){
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+}
+
+/* Birimler: [taban birim, çarpan] */
+const U={kg:['g',1000],g:['g',1],L:['ml',1000],ml:['ml',1],adet:['adet',1],kap:['kap',1]};
+const UNITS_FOR={g:['g','kg'],ml:['ml','L'],adet:['adet'],kap:['kap']};
+
+const S={
+  ingredients:[],
+  recipes:[],
+  tab:'ing',
+  open:null,
+  editing:false,
+  draft:null,
+  mult:1,
+  editingIng:false,
+  editIng:null,
+  qi:'',
+  sortIng:'az',
+  alphaFilter:'',
+  qr:'',
+  sortRec:'az',
+  recAlphaFilter:'',
+  pendingImport:null
+};
+const LK='mutfak-maliyet-v1';
+
+/* ---------- Kayıt ---------- */
+let tt;
+function flash(m){
+  const t=$('#toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2300);
+}
+function saveLocal(){
+  try{
+    localStorage.setItem(LK,JSON.stringify({ingredients:S.ingredients,recipes:S.recipes}));
+    const now=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    const el=$('#store');if(el)el.textContent=`Kayıtlı (${now})`;
+  }catch(e){flash('Tarayıcı hafızasına yazılamadı')}
+}
+function loadLocal(){
+  try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}
+}
+function persist(){saveLocal();flash('Kaydedildi')}
+let deb={};
+function persistSoon(key){clearTimeout(deb[key]);deb[key]=setTimeout(()=>saveLocal(),500)}
+
+function ask(msg,ok='Tamam'){
+  return new Promise(res=>{
+    $('#ov-msg').textContent=msg;
+    $('#ov-yes').textContent=ok;
+    $('#ov').classList.add('on');
+    const done=v=>{$('#ov').classList.remove('on');$('#ov-yes').onclick=$('#ov-no').onclick=null;res(v)};
+    $('#ov-yes').onclick=()=>done(true);
+    $('#ov-no').onclick=()=>done(false);
+  });
+}
+
+/* ---------- Hesaplama ---------- */
+const findI=id=>S.ingredients.find(x=>x.id===id);
+const findR=id=>S.recipes.find(x=>x.id===id);
+const baseOf=g=>(U[g.buyUnit]||['g'])[0];
+const unitCost=g=>{const d=num(g.buyQty)*(U[g.buyUnit]||[0,1])[1];return d>0?num(g.price)/d:0};
+const yieldOf=r=>num(r.yield)>0?num(r.yield):1;
+
+function lineInfo(l,seen){
+  const q=num(l.qty);
+  if(l.kind==='rec'){
+    const r=findR(l.ref);
+    if(!r)return{name:'(silinmiş reçete)',unitPrice:0,cost:0,err:'Reçete bulunamadı',grams:0};
+    if(seen.has(r.id))return{name:r.name,unitPrice:0,cost:0,err:'Döngü var',grams:0};
+    const d=recMetrics(r,1,seen);
+    const subKapG=num(r.kapGram)>0?num(r.kapGram):(d.batchGrams>0&&d.yield>0?d.batchGrams/d.yield:0);
+    return{name:r.name,unitPrice:d.perKap,cost:q*d.perKap,err:'',grams:q*subKapG};
+  }
+  if(l.kind==='ing'){
+    const g=findI(l.ref);
+    if(!g)return{name:'(silinmiş malzeme)',unitPrice:0,cost:0,err:'Malzeme bulunamadı',grams:0};
+    const u=U[l.unit];
+    if(!u||u[0]!==baseOf(g))return{name:g.name,unitPrice:0,cost:0,err:'Birim uyumsuz, malzemeyi kontrol edin',grams:0};
+    const up=unitCost(g)*u[1];
+    const grams=(u[0]==='g'||u[0]==='ml')?q*u[1]:0;
+    return{name:g.name,unitPrice:up,cost:q*up,err:'',grams};
+  }
+  return{name:'',unitPrice:0,cost:0,err:'',grams:0};
+}
+
+function autoGrams(r,seen=new Set()){
+  const s=new Set(seen).add(r.id);
+  return (r.lines||[]).reduce((a,l)=>a+lineInfo(l,s).grams,0);
+}
+
+function recMetrics(r,m=1,seen=new Set()){
+  const s=new Set(seen).add(r.id);
+  const lines=(r.lines||[]).filter(l=>l.kind).map(l=>{
+    const i=lineInfo(l,s);
+    return{
+      name:i.name,
+      qty:num(l.qty)*m,
+      unit:ulabel(l.unit),
+      unitPrice:i.unitPrice,
+      cost:i.cost*m,
+      grams:i.grams*m,
+      err:i.err
+    };
+  });
+  const total=lines.reduce((a,l)=>a+l.cost,0);
+  const calcGrams=lines.reduce((a,l)=>a+l.grams,0);
+  const netOverride=num(r.netGram)>0?num(r.netGram)*m:0;
+  const batchGrams=netOverride>0?netOverride:calcGrams;
+  const kapGram=num(r.kapGram);
+  const useGram=r.yieldMode==='gram'&&kapGram>0;
+
+  let y=yieldOf(r)*m;
+  let leftoverGrams=0;
+  let leftoverCost=0;
+  let perKap=y>0?total/y:0;
+
+  if(useGram){
+    if(batchGrams>0){
+      y=Math.floor((batchGrams+1e-9)/kapGram);
+      leftoverGrams=Math.max(0,batchGrams-y*kapGram);
+      if(leftoverGrams<0.01)leftoverGrams=0;
+      perKap=total*(kapGram/batchGrams);
+      leftoverCost=leftoverGrams>0?total*(leftoverGrams/batchGrams):0;
+    }else{
+      y=0;
+      leftoverGrams=0;
+      perKap=0;
+    }
+  }
+
+  const customSale=num(r.salePrice);
+  const mg=num(r.margin);
+  let sale=0;
+  let pricingMode='none';
+  if(customSale>0){
+    sale=customSale;
+    pricingMode='price';
+  }else if(mg>0&&perKap>0){
+    sale=perKap*(1+mg/100);
+    pricingMode='margin';
+  }
+
+  const hasPricing=sale>0;
+  const profitPerKap=hasPricing?sale-perKap:0;
+  const profitMargin=hasPricing&&sale>0?((sale-perKap)/sale)*100:0;
+  const markupPct=hasPricing&&perKap>0?((sale-perKap)/perKap)*100:0;
+  const totalRevenue=hasPricing?sale*y:0;
+  const totalProfit=hasPricing?profitPerKap*y:0;
+
+  return{
+    name:r.name,
+    desc:r.desc||'',
+    steps:r.steps||'',
+    mult:m,
+    lines,
+    total,
+    calcGrams,
+    netOverride,
+    batchGrams,
+    kapGram,
+    useGram,
+    yield:y,
+    leftoverGrams,
+    leftoverCost,
+    perKap,
+    margin:mg,
+    salePrice:customSale,
+    pricingMode,
+    hasPricing,
+    sale,
+    profitPerKap,
+    profitMargin,
+    markupPct,
+    totalRevenue,
+    totalProfit
+  };
+}
+
+const unitsFor=l=>l.kind==='ing'&&findI(l.ref)?UNITS_FOR[baseOf(findI(l.ref))]:['g'];
+const usedIn=id=>S.recipes.filter(r=>r.lines.some(l=>l.kind==='ing'&&l.ref===id)).length;
+const ulabel=u=>u==='L'?'lt':u;
+const firstLetter=name=>{
+  const ch=(name||'').trim().charAt(0).toLocaleUpperCase('tr');
+  return ch||'#';
+};
+
+/* ---------- Malzemeler Ekranı ---------- */
+function sortedFilteredIng(){
+  const q=S.qi.trim().toLocaleLowerCase('tr');
+  let list=[...S.ingredients];
+  if(S.sortIng==='az')list.sort(byName);
+  else if(S.sortIng==='za')list.sort((a,b)=>b.name.localeCompare(a.name,'tr'));
+  else if(S.sortIng==='price-asc')list.sort((a,b)=>unitCost(a)-unitCost(b));
+  else if(S.sortIng==='price-desc')list.sort((a,b)=>unitCost(b)-unitCost(a));
+  else if(S.sortIng==='used')list.sort((a,b)=>usedIn(b.id)-usedIn(a.id)||byName(a,b));
+  else if(S.sortIng==='newest')list.reverse();
+
+  if(q)list=list.filter(g=>g.name.toLocaleLowerCase('tr').includes(q));
+  if((S.sortIng==='az'||S.sortIng==='za')&&S.alphaFilter&&!q){
+    list=list.filter(g=>firstLetter(g.name)===S.alphaFilter);
+  }
+  return list;
+}
+
+function alphaBarHtml(items,sortMode,searchQuery,activeLetter,actName){
+  if(items.length<6||(sortMode!=='az'&&sortMode!=='za')||searchQuery.trim())return'';
+  const letters=[...new Set(items.map(x=>firstLetter(x.name)))].sort((a,b)=>a.localeCompare(b,'tr'));
+  if(letters.length<2)return'';
+  return`<div class="alpha-bar">
+    <button class="alpha-btn${activeLetter===''?' on':''}" data-act="${actName}" data-v="">Tümü (${items.length})</button>
+    ${letters.map(ch=>`<button class="alpha-btn${activeLetter===ch?' on':''}" data-act="${actName}" data-v="${esc(ch)}">${esc(ch)}</button>`).join('')}
+  </div>`;
+}
+
+function ingRows(){
+  if(!S.ingredients.length){
+    return`<div class="empty"><p>Henüz malzeme yok.<br>Sağ üstteki <b>+ Yeni malzeme</b> düğmesiyle aldığınız malzemeleri ve fiyatlarını ekleyin.</p><button class="btn" data-act="sample">Örnek verilerle dene</button></div>`;
+  }
+  const list=sortedFilteredIng();
+  if(!list.length)return`<div class="empty">Eşleşen malzeme yok.</div>`;
+
+  const showGroups=(S.sortIng==='az'||S.sortIng==='za')&&!S.qi.trim()&&!S.alphaFilter&&list.length>=6;
+  let lastGrp='';
+  return list.map(g=>{
+    const uc=unitCost(g),b=baseOf(g),n=usedIn(g.id);
+    const big=b==='adet'?'':`<small>${money(uc*1000)} / ${b==='g'?'kg':'lt'}</small>`;
+    let grpHtml='';
+    if(showGroups){
+      const fl=firstLetter(g.name);
+      if(fl!==lastGrp){lastGrp=fl;grpHtml=`<div class="grp-hd">${esc(fl)}</div>`}
+    }
+    return`${grpHtml}<div class="row"><div class="grow"><b>${esc(g.name)}</b><small>${qf(num(g.buyQty))} ${ulabel(g.buyUnit)} · ${money(num(g.price))}${n?` · ${n} reçetede`:''}</small></div>
+    <div class="r"><b>${money(uc,2,4)} / ${b}</b>${big}</div>
+    <div class="act"><button class="btn sm" data-act="ing-edit" data-id="${g.id}">Düzenle</button><button class="btn sm dng" data-act="ing-del" data-id="${g.id}">Sil</button></div></div>`;
+  }).join('');
+}
+
+function viewIngList(){
+  const sortOpts=[
+    ['az','Sırala: A → Z (Alfabetik)'],
+    ['za','Sırala: Z → A'],
+    ['price-asc','Birim fiyat: Düşük → Yüksek'],
+    ['price-desc','Birim fiyat: Yüksek → Düşük'],
+    ['used','En çok kullanılan'],
+    ['newest','Son eklenenler']
+  ].map(([v,lbl])=>`<option value="${v}"${S.sortIng===v?' selected':''}>${lbl}</option>`).join('');
+
+  return`<div class="bar">
+    <input id="i-q" type="search" placeholder="Malzeme ara…" value="${esc(S.qi)}">
+    <select id="i-sort" aria-label="Malzeme sıralaması">${sortOpts}</select>
+    <button class="btn pri" data-act="ing-new">+ Yeni malzeme</button>
+  </div>
+  ${S.ingredients.length?`<div class="subbar"><span>Toplam <b>${S.ingredients.length}</b> malzeme</span><div class="btns"><button class="btn sm" data-act="exp-ing-x">Excel</button><button class="btn sm" data-act="exp-ing-p">PDF</button></div></div>`:''}
+  <div id="alpha-wrap">${alphaBarHtml(S.ingredients,S.sortIng,S.qi,S.alphaFilter,'alpha')}</div>
+  <div id="ing-list">${ingRows()}</div>`;
+}
+
+function viewIngEdit(){
+  const g=S.editIng?findI(S.editIng):null;
+  const opt=['kg','g','L','ml','adet'].map(u=>`<option value="${u}"${g&&g.buyUnit===u?' selected':''}>${u==='L'?'lt (litre)':u==='adet'?'adet / paket':u}</option>`).join('');
+  return`<button class="back" data-act="ing-cancel">← Tüm malzemeler</button>
+  <section class="card"><h2>${g?'Malzemeyi düzenle':'Yeni malzeme'}</h2>
+  <div class="grid4">
+    <label class="f span2">Malzeme adı<input id="i-name" value="${esc(g?.name)}" placeholder="Örn. Tereyağı" autocomplete="off"></label>
+    <label class="f">Aldığım miktar<input id="i-qty" inputmode="decimal" value="${g?esc(String(g.buyQty).replace('.',',')):''}" placeholder="1"></label>
+    <label class="f">Birim<select id="i-unit">${opt}</select></label>
+    <label class="f span2">Ödediğim fiyat (₺)<input id="i-price" inputmode="decimal" value="${g?esc(String(g.price).replace('.',',')):''}" placeholder="0,00"></label>
+  </div>
+  <div class="prev" id="i-prev"></div>
+  <div class="btns">
+    <button class="btn pri" data-act="ing-save">${g?'Güncelle':'Malzemeyi kaydet'}</button>
+    ${g?'':'<button class="btn" data-act="ing-save-more">Kaydet ve yeni ekle</button>'}
+    <button class="btn" data-act="ing-cancel">Vazgeç</button>
+  </div></section>`;
+}
+
+function ingPrev(){
+  const qEl=$('#i-qty');if(!qEl)return;
+  const g={buyQty:qEl.value,buyUnit:$('#i-unit').value,price:$('#i-price').value};
+  const uc=unitCost(g),b=baseOf(g);
+  $('#i-prev').innerHTML=uc>0?`Birim maliyet: <b>${money(uc,2,4)} / ${b}</b>${b==='adet'?'':` · ${money(uc*1000)} / ${b==='g'?'kg':'lt'}`}`:'Miktar ve fiyatı girince birim maliyet burada görünür.';
+}
+
+function saveIng(keepOpen=false){
+  const name=$('#i-name').value.trim(),qty=num($('#i-qty').value),price=num($('#i-price').value);
+  if(!name){flash('Malzeme adını yazın');$('#i-name').focus();return}
+  if(qty<=0){flash('Aldığınız miktarı girin');$('#i-qty').focus();return}
+  if(price<0){flash('Fiyat eksi olamaz');return}
+  const o={name,buyQty:qty,buyUnit:$('#i-unit').value,price};
+  if(S.editIng){
+    const item=findI(S.editIng);
+    Object.assign(item,o);
+    S.editIng=null;
+    S.editingIng=false;
+  }else{
+    S.ingredients.push({id:uid(),...o});
+    if(!keepOpen)S.editingIng=false;
+  }
+  persist();
+  render();
+  if(keepOpen)$('#i-name')?.focus();
+}
+
+/* ---------- Reçeteler: Liste, Sıralama & Filtre ---------- */
+function sortedFilteredRecs(){
+  const q=S.qr.trim().toLocaleLowerCase('tr');
+  let list=[...S.recipes];
+  if(S.sortRec==='az')list.sort(byName);
+  else if(S.sortRec==='za')list.sort((a,b)=>b.name.localeCompare(a.name,'tr'));
+  else if(S.sortRec==='perkap-asc')list.sort((a,b)=>recMetrics(a,1).perKap-recMetrics(b,1).perKap);
+  else if(S.sortRec==='perkap-desc')list.sort((a,b)=>recMetrics(b,1).perKap-recMetrics(a,1).perKap);
+  else if(S.sortRec==='total-asc')list.sort((a,b)=>recMetrics(a,1).total-recMetrics(b,1).total);
+  else if(S.sortRec==='total-desc')list.sort((a,b)=>recMetrics(b,1).total-recMetrics(a,1).total);
+  else if(S.sortRec==='newest')list.reverse();
+
+  if(q)list=list.filter(r=>r.name.toLocaleLowerCase('tr').includes(q)||(r.desc||'').toLocaleLowerCase('tr').includes(q));
+  if((S.sortRec==='az'||S.sortRec==='za')&&S.recAlphaFilter&&!q){
+    list=list.filter(r=>firstLetter(r.name)===S.recAlphaFilter);
+  }
+  return list;
+}
+
+function recCards(){
+  if(!S.recipes.length)return`<div class="empty"><p>Henüz reçete yok.${S.ingredients.length?'':'<br>Önce Malzemeler sekmesinden malzeme ekleyin.'}</p></div>`;
+  const list=sortedFilteredRecs();
+  if(!list.length)return`<div class="empty">Eşleşen reçete yok.</div>`;
+
+  const cardItem=r=>{
+    const d=recMetrics(r,1);
+    const tagHtml=d.hasPricing
+      ?`<span class="tag${d.profitPerKap<0?' loss':''}">Satış ${money(d.sale)} · Marj %${qf(d.profitMargin)}</span>`
+      :'';
+    return`<button class="rc" data-act="rec-open" data-id="${r.id}">
+      <div><h3>${esc(r.name)}</h3><p>${esc(r.desc)||'&nbsp;'}</p></div>
+      <div>
+        <div class="n"><div><small>${qf(d.yield)} kap · toplam</small><div>${money(d.total)}</div></div><div class="r"><small>1 kap</small><b>${money(d.perKap)}</b></div></div>
+        ${tagHtml}
+      </div>
+    </button>`;
+  };
+
+  const showGroups=(S.sortRec==='az'||S.sortRec==='za')&&!S.qr.trim()&&!S.recAlphaFilter&&list.length>=6;
+  if(!showGroups){
+    return`<div class="cards">${list.map(cardItem).join('')}</div>`;
+  }
+
+  let html='',lastGrp='',bucket=[];
+  const flush=()=>{
+    if(!bucket.length)return;
+    html+=`<div class="grp-hd">${esc(lastGrp)}</div><div class="cards" style="margin-bottom:12px">${bucket.map(cardItem).join('')}</div>`;
+    bucket=[];
+  };
+  list.forEach(r=>{
+    const fl=firstLetter(r.name);
+    if(fl!==lastGrp){flush();lastGrp=fl}
+    bucket.push(r);
+  });
+  flush();
+  return html;
+}
+
+function viewRecs(){
+  const sortOpts=[
+    ['az','Sırala: A → Z (Alfabetik)'],
+    ['za','Sırala: Z → A'],
+    ['perkap-asc','1 kap maliyeti: Düşük → Yüksek'],
+    ['perkap-desc','1 kap maliyeti: Yüksek → Düşük'],
+    ['total-asc','Toplam maliyet: Düşük → Yüksek'],
+    ['total-desc','Toplam maliyet: Yüksek → Düşük'],
+    ['newest','Son eklenenler']
+  ].map(([v,lbl])=>`<option value="${v}"${S.sortRec===v?' selected':''}>${lbl}</option>`).join('');
+
+  return`<div class="bar">
+    <input id="r-q" type="search" placeholder="Reçete ara…" value="${esc(S.qr)}">
+    <select id="r-sort" aria-label="Reçete sıralaması">${sortOpts}</select>
+    <button class="btn pri" data-act="rec-new">+ Yeni reçete</button>
+  </div>
+  ${S.recipes.length?`<div class="subbar"><span>Toplam <b>${S.recipes.length}</b> reçete</span></div>`:''}
+  <div id="rec-alpha-wrap">${alphaBarHtml(S.recipes,S.sortRec,S.qr,S.recAlphaFilter,'rec-alpha')}</div>
+  <div id="rec-list">${recCards()}</div>`;
+}
+
+/* ---------- Reçete Detayı ---------- */
+function calcHtml(r){
+  const d=recMetrics(r,S.mult);
+  const rows=d.lines.map(l=>`<tr><td>${esc(l.name)}${l.err?`<span class="err">${esc(l.err)}</span>`:''}</td><td>${qf(l.qty)} ${l.unit}</td><td>${money(l.unitPrice,2,4)}</td><td><b>${money(l.cost)}</b></td></tr>`).join('');
+
+  let detailsHtml='';
+  if(d.useGram){
+    const remHtml=d.batchGrams<=0
+      ?`<div class="det-rem has"><span>Reçete gramajı hesaplanamadı. Malzemeleri g/kg/ml/lt girin veya düzenlemeden net gramaj yazın.</span></div>`
+      :d.yield===0
+        ?`<div class="det-rem has"><span><b>1 tam kap çıkmıyor:</b> Toplam ${qf(d.batchGrams)} g ürün, ${qf(d.kapGram)} g'lık kaba yetmiyor (${qf(d.kapGram-d.batchGrams)} g eksik).</span><span>Değer: <b>${money(d.total)}</b></span></div>`
+        :d.leftoverGrams>0
+          ?`<div class="det-rem has"><span><b>Arta kalan ürün:</b> ${qf(d.leftoverGrams)} g (${qf(d.yield)} tam kap × ${qf(d.kapGram)} g = ${qf(d.yield*d.kapGram)} g kullanıldı)</span><span>Arta kalan maliyet: <b>${money(d.leftoverCost)}</b></span></div>`
+          :`<div class="det-rem ok"><span><b>Arta kalan ürün yok:</b> ${qf(d.batchGrams)} g ürün ${qf(d.yield)} kaba tam bölünüyor.</span></div>`;
+
+    detailsHtml=`<div class="det-box">
+      <div class="det-title"><span>Detaylar · Gramaj &amp; Kap Dağılımı</span></div>
+      <div class="det-grid">
+        <div class="det-item"><span>Toplam ürün gramajı</span><strong>${qf(d.batchGrams)} g</strong></div>
+        <div class="det-item"><span>1 kap gramajı</span><strong>${qf(d.kapGram)} g</strong></div>
+        <div class="det-item"><span>Çıkan tam kap</span><strong>${qf(d.yield)} kap</strong></div>
+      </div>
+      ${remHtml}
+    </div>`;
+  }
+
+  return`<div class="tw"><table><thead><tr><th>Malzeme</th><th>Miktar</th><th>Birim fiyat</th><th>Tutar</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="mut">Bu reçetede malzeme yok.</td></tr>'}</tbody></table></div>
+  <div class="tot">
+    <div><small>Toplam (${S.mult===1?'1 katı':qf(S.mult)+' katı'})</small><b>${money(d.total)}</b></div>
+    <div><small>Kap sayısı</small><b>${qf(d.yield)} kap</b>${d.useGram?`<span class="subnote">1 kap = ${qf(d.kapGram)} g</span>`:''}</div>
+    <div class="big"><small>1 kap ürün maliyeti</small><b>${d.perKap>0?money(d.perKap):'—'}</b></div>
+  </div>
+  ${detailsHtml}`;
+}
+
+function saleHtml(r){
+  const d=recMetrics(r,S.mult);
+  if(!d.hasPricing){
+    return`<div class="prev" style="margin:8px 0 0">Kendi satış fiyatınızı (₺) veya kâr oranını (%) girerek kap başı kâr ve kâr marjını görebilirsiniz.</div>`;
+  }
+  const isLoss=d.profitPerKap<0;
+  const cls=isLoss?'bad':'ok';
+  const modeLabel=d.pricingMode==='price'?'Belirlenen satış fiyatı':'Önerilen satış fiyatı (%'+qf(d.margin)+' kâr ile)';
+  return`<div class="det-box" style="margin-top:10px">
+    <div class="det-title"><span>Satış &amp; Kâr Marjı Analizi</span></div>
+    <div class="det-grid">
+      <div class="det-item"><span>${modeLabel}</span><strong>${money(d.sale)}</strong></div>
+      <div class="det-item ${cls}"><span>${isLoss?'Kap başı zarar':'Kap başı net kâr'}</span><strong>${money(d.profitPerKap)}</strong></div>
+      <div class="det-item ${cls}"><span>Kâr marjı (satıştan)</span><strong>%${qf(d.profitMargin)}</strong></div>
+      <div class="det-item"><span>Maliyet üzeri kâr</span><strong>%${qf(d.markupPct)}</strong></div>
+    </div>
+    ${d.yield>0?`<div class="det-rem ${isLoss?'bad':'ok'}">
+      <span><b>${qf(d.yield)} kap toplam ciro:</b> ${money(d.totalRevenue)}</span>
+      <span><b>Toplam ${isLoss?'zarar':'kâr'}:</b> ${money(d.totalProfit)}</span>
+    </div>`:''}
+  </div>`;
+}
+
+function viewRec(){
+  const r=findR(S.open);if(!r){S.open=null;return viewRecs()}
+  const chips=[1,2,3,4].map(v=>`<button class="chip${S.mult===v?' on':''}" data-act="mult" data-v="${v}">×${v}</button>`).join('');
+  return`<button class="back" data-act="rec-back">← Tüm reçeteler</button>
+  <section class="card"><div class="hd"><div><h2>${esc(r.name)}</h2>${r.desc?`<p class="mut" style="margin:6px 0 0;white-space:pre-wrap">${esc(r.desc)}</p>`:''}</div>
+  <div class="btns"><button class="btn sm" data-act="rec-edit">Düzenle</button><button class="btn sm" data-act="rec-dup">Kopyala</button><button class="btn sm dng" data-act="rec-del">Sil</button></div></div>
+  <div class="chips"><span class="mut">Kaç katı yapılacak?</span>${chips}<input id="mult-c" inputmode="decimal" placeholder="Özel" aria-label="Özel katsayı" value="${[1,2,3,4].includes(S.mult)?'':esc(S.mult)}"></div>
+  <div id="calc">${calcHtml(r)}</div>
+  <div class="grid2" style="margin-top:14px;align-items:end">
+    <label class="f">Satış fiyatım (₺ / kap)<input id="det-saleprice" inputmode="decimal" value="${num(r.salePrice)>0?esc(String(r.salePrice).replace('.',',')):''}" placeholder="Örn. 120"></label>
+    <label class="f">veya Kâr oranı (%)<input id="margin" inputmode="decimal" value="${!num(r.salePrice)&&num(r.margin)>0?esc(String(r.margin).replace('.',',')):''}" placeholder="Örn. 40"></label>
+  </div>
+  <div id="sale">${saleHtml(r)}</div>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-act="exp-rec-x">Excel indir</button><button class="btn" data-act="exp-rec-p">PDF indir</button></div></section>
+  ${r.steps?`<section class="card"><h2>Yapılışı</h2><div class="steps">${esc(r.steps)}</div></section>`:''}`;
+}
+
+/* ---------- Reçete Düzenleyici (Sadece Malzemeler) ---------- */
+function refOptions(l){
+  const ing=[...S.ingredients].sort(byName).map(g=>`<option value="i:${g.id}"${l.kind==='ing'&&l.ref===g.id?' selected':''}>${esc(g.name)}</option>`).join('');
+  return`<option value="">Malzeme seç…</option>${ing}`;
+}
+function linesHtml(){
+  return S.draft.lines.map((l,i)=>`<div class="ln" data-i="${i}"><select data-k="ref" aria-label="Malzeme">${refOptions(l)}</select>
+  <input data-k="qty" inputmode="decimal" value="${esc(l.qty)}" placeholder="Miktar" aria-label="Miktar">
+  <select data-k="unit" aria-label="Birim">${unitsFor(l).map(u=>`<option value="${u}"${l.unit===u?' selected':''}>${ulabel(u)}</option>`).join('')}</select>
+  <span class="lc" id="lc${i}"></span><button class="x" data-act="ln-del" data-i="${i}" aria-label="Satırı sil">✕</button></div>`).join('')||'<p class="mut">Henüz malzeme eklenmedi.</p>';
+}
+function updateLive(){
+  const d=S.draft,s=new Set([d.id]);
+  d.lines.forEach((l,i)=>{const e=$('#lc'+i);if(!e)return;const x=lineInfo(l,s);e.textContent=x.err?'⚠ '+x.err.split(',')[0]:l.kind?money(x.cost):''});
+  const m=recMetrics(d,1);
+  let extra='';
+  if(m.useGram){
+    extra=` · Toplam gramaj: <b>${qf(m.batchGrams)} g</b> · Çıkan: <b>${qf(m.yield)} kap</b>`;
+    if(m.leftoverGrams>0)extra+=` · Arta kalan: <b>${qf(m.leftoverGrams)} g</b>`;
+  }
+  const el=$('#live');
+  if(el)el.innerHTML=`Toplam: <b>${money(m.total)}</b> · 1 kap: <b>${m.perKap>0?money(m.perKap):'—'}</b>${extra}`;
+  const ngEl=$('#f-netgram');
+  if(ngEl)ngEl.placeholder=m.calcGrams>0?`Otomatik: ${qf(m.calcGrams)} g`:'Örn. 1200';
+}
+function viewEdit(){
+  const d=S.draft;
+  const isGram=d.yieldMode==='gram';
+  const ag=autoGrams(d);
+  return`<button class="back" data-act="edit-cancel">← Vazgeç</button>
+  <section class="card"><h2>${S.recipes.some(r=>r.id===d.id)?'Reçeteyi düzenle':'Yeni reçete'}</h2>
+  <label class="f" style="margin-bottom:12px">Reçete adı<input data-f="name" value="${esc(d.name)}" placeholder="Örn. Sade kurabiye" autocomplete="off"></label>
+
+  <div class="seg" role="tablist">
+    <button type="button" class="${!isGram?'on':''}" data-act="ymode" data-v="count">Kap sayısına göre</button>
+    <button type="button" class="${isGram?'on':''}" data-act="ymode" data-v="gram">1 kap gramajına göre</button>
+  </div>
+
+  ${!isGram
+    ?`<div class="grid4"><label class="f span2">Kaç kap çıkıyor?<input data-f="yield" inputmode="decimal" value="${esc(String(d.yield).replace('.',','))}" placeholder="10"></label></div>`
+    :`<div class="grid4">
+        <label class="f span2">1 kap gramajı (g)<input data-f="kapGram" inputmode="decimal" value="${d.kapGram?esc(String(d.kapGram).replace('.',',')):''}" placeholder="Örn. 200"></label>
+        <label class="f span2">Net toplam gramaj (g) (isteğe bağlı)<input id="f-netgram" data-f="netGram" inputmode="decimal" value="${d.netGram?esc(String(d.netGram).replace('.',',')):''}" placeholder="${ag>0?'Otomatik: '+qf(ag)+' g':'Örn. 1200'}"></label>
+      </div>`
+  }
+
+  <label class="f" style="margin-top:10px">Açıklama<textarea data-f="desc" placeholder="Kısa not">${esc(d.desc)}</textarea></label></section>
+  <section class="card"><h2>Malzemeler</h2><div id="lines">${linesHtml()}</div>
+  <div class="btns"><button class="btn" data-act="ln-add">+ Malzeme satırı ekle</button></div>
+  <div class="prev" id="live" style="margin-top:12px"></div></section>
+  <section class="card"><h2>Yapılışı</h2><textarea data-f="steps" style="min-height:140px" placeholder="Adım adım yazabilirsiniz">${esc(d.steps)}</textarea></section>
+  <div class="btns"><button class="btn pri" data-act="edit-save">Reçeteyi kaydet</button><button class="btn" data-act="edit-cancel">Vazgeç</button></div>`;
+}
+function newDraft(r){
+  if(r){
+    const c=JSON.parse(JSON.stringify(r));
+    c.yieldMode=c.yieldMode||(num(c.kapGram)>0?'gram':'count');
+    return c;
+  }
+  return{id:uid(),name:'',desc:'',yieldMode:'count',yield:1,kapGram:'',netGram:'',steps:'',salePrice:0,margin:0,lines:[]};
+}
+function saveDraft(){
+  const d=S.draft;
+  if(!d.name.trim()){flash('Reçete adını yazın');return}
+  d.name=d.name.trim();
+  if(d.yieldMode==='gram'){
+    const kg=num(d.kapGram);
+    if(kg<=0){flash('1 kap gramajını girin');return}
+    d.kapGram=kg;
+    d.netGram=num(d.netGram)>0?num(d.netGram):0;
+    d.yield=yieldOf(d);
+  }else{
+    d.yieldMode='count';
+    d.kapGram=0;
+    d.netGram=0;
+    d.yield=yieldOf(d);
+  }
+  d.lines=d.lines.filter(l=>l.kind==='ing'&&l.ref).map(l=>({...l,qty:num(l.qty)}));
+  const i=S.recipes.findIndex(r=>r.id===d.id);
+  if(i>=0)S.recipes[i]=d;else S.recipes.push(d);
+  persist();
+  S.open=d.id;S.editing=false;S.draft=null;S.mult=1;render();
+}
+
+/* ---------- Çizim ---------- */
+function render(){
+  $('#tab-ing').classList.toggle('on',S.tab==='ing');
+  $('#tab-rec').classList.toggle('on',S.tab==='rec');
+  if(S.tab==='ing'){
+    $('#app').innerHTML=S.editingIng?viewIngEdit():viewIngList();
+    if(S.editingIng)ingPrev();
+  }else{
+    $('#app').innerHTML=S.open?(S.editing?viewEdit():viewRec()):viewRecs();
+    if(S.editing&&S.draft)updateLive();
+  }
+}
+
+/* ---------- İndirme & Dışa Aktarma ---------- */
+function dl(name,blob){
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    flash('Dosya indirildi');
+  }catch(e){
+    flash('Dosya indirilemedi');
+  }
+}
+const sortedIng=()=>[...S.ingredients].sort(byName);
+function itemsAll(){return[...S.recipes].sort(byName).map(r=>({r,m:1}))}
+
+function buildXlsx(withIng,items,now=new Date()){
+  if(!window.XLSX)throw new Error('xlsx');
+  const stamp=formatDateTime(now);
+  const wb=XLSX.utils.book_new(),names=new Set();
+  const sn=n=>{const b=n.replace(/[\\\/\?\*\[\]:]/g,' ').trim().slice(0,28)||'Sayfa';let x=b,k=2;while(names.has(x.toLowerCase()))x=b+' '+k++;names.add(x.toLowerCase());return x};
+  const TL='#,##0.00" TL"',TL4='#,##0.0000" TL"';
+  const fmt=(ws,col,a,b,z)=>{for(let r=a;r<=b;r++){const c=ws[col+r];if(c&&c.t==='n')c.z=z}};
+
+  if(withIng){
+    const rows=[
+      ['Mutfak Maliyet Defteri - Malzemeler','','','','Tarih / Saat:',stamp],
+      [],
+      ['Malzeme','Aldığım miktar','Birim','Ödenen fiyat (TL)','Birim maliyet (TL)','Birim','1 kg / 1 lt maliyeti (TL)']
+    ];
+    sortedIng().forEach(g=>{
+      const uc=unitCost(g),b=baseOf(g);
+      rows.push([g.name,num(g.buyQty),g.buyUnit,num(g.price),uc,b,b==='adet'?uc:uc*1000]);
+    });
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:28},{wch:14},{wch:8},{wch:16},{wch:18},{wch:18},{wch:22}];
+    fmt(ws,'D',4,rows.length,TL);fmt(ws,'E',4,rows.length,TL4);fmt(ws,'G',4,rows.length,TL);
+    XLSX.utils.book_append_sheet(wb,ws,sn('Malzemeler'));
+  }
+
+  if(items.length>1){
+    const rows=[
+      ['Mutfak Maliyet Defteri - Reçete Özeti','','','','','','Tarih / Saat:',stamp],
+      [],
+      ['Reçete','Kap sayısı','1 kap gramajı (g)','Arta kalan (g)','Toplam maliyet (TL)','1 kap maliyeti (TL)','Satış fiyatı (TL)','Kâr marjı (%)']
+    ];
+    items.forEach(({r,m})=>{
+      const d=recMetrics(r,m);
+      rows.push([
+        d.name,
+        d.yield,
+        d.useGram?d.kapGram:'',
+        d.useGram?d.leftoverGrams:'',
+        d.total,
+        d.perKap,
+        d.hasPricing?d.sale:'',
+        d.hasPricing?Number(d.profitMargin.toFixed(2)):''
+      ]);
+    });
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:30},{wch:12},{wch:18},{wch:16},{wch:20},{wch:20},{wch:18},{wch:16}];
+    fmt(ws,'E',4,rows.length,TL);fmt(ws,'F',4,rows.length,TL);fmt(ws,'G',4,rows.length,TL);
+    XLSX.utils.book_append_sheet(wb,ws,sn('Reçete özeti'));
+  }
+
+  items.forEach(({r,m})=>{
+    const d=recMetrics(r,m);
+    const rows=[
+      [d.name,'','','Tarih / Saat:',stamp],
+      [d.desc],
+      ['Katsayı',m,'kat'],
+      [],
+      ['Malzeme','Miktar','Birim','Birim fiyat (TL)','Tutar (TL)']
+    ];
+    const first=rows.length+1;
+    d.lines.forEach(l=>rows.push([l.name+(l.err?' ('+l.err+')':''),l.qty,l.unit,l.unitPrice,l.cost]));
+    const last=rows.length;
+    rows.push([]);
+    const tr=rows.length+1;rows.push(['Toplam maliyet','','','',d.total]);
+    const yr=rows.length+1;rows.push(['Kap sayısı',d.yield]);
+    if(d.useGram){
+      rows.push(['Toplam ürün gramajı (g)',d.batchGrams]);
+      rows.push(['1 kap gramajı (g)',d.kapGram]);
+      rows.push(['Arta kalan ürün (g)',d.leftoverGrams,'','Arta kalan maliyet',d.leftoverCost]);
+    }
+    const pr=rows.length+1;rows.push(['1 kap maliyeti','','','',d.perKap]);
+
+    let mr=0,spr=0,pfr=0;
+    if(d.hasPricing){
+      if(d.pricingMode==='margin'){
+        mr=rows.length+1;rows.push(['Kâr oranı (%)',d.margin]);
+      }
+      spr=rows.length+1;rows.push([d.pricingMode==='price'?'Satış fiyatı (1 kap)':'Önerilen satış fiyatı / kap','','','',d.sale]);
+      pfr=rows.length+1;rows.push(['Kap başı net kâr','','','',d.profitPerKap]);
+      rows.push(['Kâr marjı (%)',Number(d.profitMargin.toFixed(2))]);
+    }
+
+    if(d.steps){rows.push([],['Yapılışı']);d.steps.split('\n').forEach(t=>rows.push([t]))}
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols']=[{wch:34},{wch:12},{wch:8},{wch:18},{wch:18}];
+    if(d.lines.length)ws['E'+tr]={t:'n',v:d.total,f:`SUM(E${first}:E${last})`};
+    if(!d.useGram)ws['E'+pr]={t:'n',v:d.perKap,f:`E${tr}/B${yr}`};
+    if(mr&&spr)ws['E'+spr]={t:'n',v:d.sale,f:`E${pr}*(1+B${mr}/100)`};
+    if(pfr&&spr)ws['E'+pfr]={t:'n',v:d.profitPerKap,f:`E${spr}-E${pr}`};
+
+    fmt(ws,'D',first,last,TL4);fmt(ws,'E',first,last,TL);
+    ['E'+tr,'E'+pr].forEach(a=>{if(ws[a])ws[a].z=TL});
+    if(spr&&ws['E'+spr])ws['E'+spr].z=TL;
+    if(pfr&&ws['E'+pfr])ws['E'+pfr].z=TL;
+    XLSX.utils.book_append_sheet(wb,ws,sn(d.name));
+  });
+
+  if(!wb.SheetNames.length){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Henüz veri yok']]),'Sayfa1')}
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  return new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+function buildPdf(withIng,items,now=new Date()){
+  return new Promise((res,rej)=>{
+    if(!window.pdfMake)return rej(new Error('pdf'));
+    const stamp=formatDateTime(now);
+    const th=t=>({text:t,bold:true,fontSize:9,color:'#555',fillColor:'#f3ebe0',alignment:'right'});
+    const thl=t=>({...th(t),alignment:'left'});
+    const c=[
+      {text:'Mutfak Maliyet Raporu',fontSize:20,bold:true,color:'#c2410c'},
+      {text:`Oluşturulma Tarihi ve Saati: ${stamp}`,color:'#666',fontSize:9.5,margin:[0,2,0,12]}
+    ];
+    if(withIng){
+      c.push({text:'Malzemeler',fontSize:14,bold:true,margin:[0,0,0,6]});
+      const body=[[thl('Malzeme'),th('Aldığım'),th('Fiyat'),th('Birim maliyet'),th('1 kg / 1 lt')]];
+      sortedIng().forEach(g=>{
+        const uc=unitCost(g),b=baseOf(g);
+        body.push([
+          g.name,
+          {text:qf(num(g.buyQty))+' '+ulabel(g.buyUnit),alignment:'right'},
+          {text:tl(num(g.price)),alignment:'right'},
+          {text:tl(uc,2,4)+' / '+b,alignment:'right'},
+          {text:b==='adet'?'-':tl(uc*1000),alignment:'right'}
+        ]);
+      });
+      c.push({table:{headerRows:1,widths:['*',60,60,90,70],body},layout:'lightHorizontalLines',fontSize:9});
+    }
+    items.forEach(({r,m},k)=>{
+      const d=recMetrics(r,m);
+      c.push({text:d.name+(m!==1?'  (×'+qf(m)+')':''),fontSize:15,bold:true,margin:[0,0,0,4],pageBreak:(k>0||withIng)?'before':undefined});
+      if(d.desc)c.push({text:d.desc,color:'#666',fontSize:9,margin:[0,0,0,6]});
+      const body=[[thl('Malzeme'),th('Miktar'),th('Birim fiyat'),th('Tutar')]];
+      d.lines.forEach(l=>body.push([l.name,{text:qf(l.qty)+' '+l.unit,alignment:'right'},{text:tl(l.unitPrice,2,4),alignment:'right'},{text:tl(l.cost),alignment:'right'}]));
+      c.push({table:{headerRows:1,widths:['*',70,80,80],body},layout:'lightHorizontalLines',fontSize:10});
+      const t=[['Toplam maliyet',tl(d.total)],['Kap sayısı',qf(d.yield)+' kap']];
+      if(d.useGram){
+        t.push(['1 kap gramajı',qf(d.kapGram)+' g']);
+        if(d.leftoverGrams>0)t.push(['Arta kalan ürün',qf(d.leftoverGrams)+' g ('+tl(d.leftoverCost)+')']);
+      }
+      const pkIdx=t.length;
+      t.push(['1 kap maliyeti',tl(d.perKap)]);
+      if(d.hasPricing){
+        t.push([d.pricingMode==='price'?'Satış fiyatı (1 kap)':'Önerilen satış fiyatı / kap (%'+qf(d.margin)+' kâr)',tl(d.sale)]);
+        t.push(['Kap başı net kâr',tl(d.profitPerKap)]);
+        t.push(['Kâr marjı','%'+qf(d.profitMargin)]);
+      }
+      c.push({table:{widths:['*',140],body:t.map((x,i)=>[{text:x[0],bold:i===pkIdx,alignment:'right'},{text:x[1],bold:true,alignment:'right',color:i===pkIdx?'#c2410c':undefined}])},layout:'noBorders',margin:[0,10,0,0],fontSize:11});
+      if(d.steps){c.push({text:'Yapılışı',fontSize:12,bold:true,margin:[0,14,0,4]},{text:d.steps,fontSize:10})}
+    });
+    if(!withIng&&!items.length)c.push({text:'Henüz veri yok.'});
+    try{
+      pdfMake.createPdf({
+        content:c,
+        footer:(cur,tot)=>({
+          columns:[
+            {text:`Mutfak Maliyet Defteri · ${stamp}`,fontSize:8,color:'#888'},
+            {text:`Sayfa ${cur} / ${tot}`,fontSize:8,color:'#888',alignment:'right'}
+          ],
+          margin:[36,10,36,0]
+        }),
+        defaultStyle:{fontSize:10},
+        pageMargins:[36,40,36,40]
+      }).getBlob(res);
+    }catch(e){rej(e)}
+  });
+}
+
+async function doExport(kind,withIng,items,name){
+  try{
+    flash('Hazırlanıyor…');
+    const now=new Date();
+    const blob=kind==='x'?buildXlsx(withIng,items,now):await buildPdf(withIng,items,now);
+    dl(`${fname(name)}_${fileDateTime(now)}.${kind==='x'?'xlsx':'pdf'}`,blob);
+  }catch(e){flash('Dışa aktarma kitaplığı yüklenemedi, internet bağlantınızı kontrol edin')}
+}
+
+/* ---------- JSON Yedekle / İçe Aktar ---------- */
+function exportJsonBackup(){
+  const now=new Date();
+  const payload={
+    app:'Mutfak Maliyet Defteri',
+    version:3,
+    exportedAt:now.toISOString(),
+    exportedLocal:formatDateTime(now),
+    ingredients:S.ingredients,
+    recipes:S.recipes
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  dl(`mutfak-maliyet-yedek-${fileDateTime(now)}.json`,blob);
+}
+
+function handleImportFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(String(reader.result||''));
+      if(!data||!Array.isArray(data.ingredients)||!Array.isArray(data.recipes)){
+        flash('Geçersiz yedek dosyası');
+        return;
+      }
+      S.pendingImport={
+        ingredients:data.ingredients,
+        recipes:data.recipes,
+        exportedAt:data.exportedAt||''
+      };
+      const dt=data.exportedAt?formatDateTime(new Date(data.exportedAt)):'Bilinmiyor';
+      $('#imp-area').innerHTML=`<div class="imp-prev">
+        <div><b>Dosya hazır:</b> ${data.ingredients.length} malzeme, ${data.recipes.length} reçete</div>
+        <small>Yedek tarihi: ${esc(dt)}</small>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn pri sm" data-act="backup-merge">Mevcut verilerle birleştir</button>
+          <button class="btn sm dng" data-act="backup-replace">Üzerine yaz (Tam yükle)</button>
+        </div>
+      </div>`;
+    }catch(e){
+      flash('Dosya okunamadı, geçerli bir JSON dosyası seçin');
+    }
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+async function applyImport(mode){
+  const imp=S.pendingImport;
+  if(!imp)return;
+  if(mode==='replace'){
+    if(S.ingredients.length||S.recipes.length){
+      const ok=await ask('Mevcut tüm malzemeler ve reçeteler silinip yedek dosyasındaki veriler yüklenecek. Onaylıyor musunuz?','Üzerine yaz');
+      if(!ok)return;
+    }
+    S.ingredients=imp.ingredients.map(o=>({...o,id:o.id||uid()}));
+    S.recipes=imp.recipes.map(o=>({...o,id:o.id||uid(),lines:[...(o.lines||[])]}));
+  }else{
+    const ingMap=new Map(S.ingredients.map(g=>[g.id,g]));
+    imp.ingredients.forEach(g=>{
+      const id=g.id||uid();
+      ingMap.set(id,{...g,id});
+    });
+    S.ingredients=[...ingMap.values()];
+
+    const recMap=new Map(S.recipes.map(r=>[r.id,r]));
+    imp.recipes.forEach(r=>{
+      const id=r.id||uid();
+      recMap.set(id,{...r,id,lines:[...(r.lines||[])]});
+    });
+    S.recipes=[...recMap.values()];
+  }
+  S.pendingImport=null;
+  S.open=null;S.editing=false;S.editingIng=false;S.editIng=null;
+  $('#io-ov').classList.remove('on');
+  $('#imp-area').innerHTML='';
+  saveLocal();
+  render();
+  flash(mode==='replace'?'Yedek geri yüklendi':'Veriler birleştirildi');
+}
+
+/* ---------- Olaylar ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case'tab':S.tab=b.dataset.v;S.open=null;S.editing=false;S.draft=null;S.editingIng=false;S.editIng=null;render();break;
+    case'ing-new':S.editIng=null;S.editingIng=true;render();scrollTo(0,0);$('#i-name')?.focus();break;
+    case'ing-save':saveIng(false);break;
+    case'ing-save-more':saveIng(true);break;
+    case'ing-edit':S.editIng=id;S.editingIng=true;render();scrollTo(0,0);break;
+    case'ing-cancel':S.editIng=null;S.editingIng=false;render();break;
+    case'ing-del':{
+      const g=findI(id),n=usedIn(id);
+      if(await ask(`"${g.name}" silinsin mi?${n?` ${n} reçetede kullanılıyor; o satırlar hesaba katılmaz.`:''}`,'Sil')){
+        S.ingredients=S.ingredients.filter(x=>x.id!==id);
+        if(S.editIng===id){S.editIng=null;S.editingIng=false}
+        saveLocal();render();flash('Silindi');
+      }break}
+    case'alpha':S.alphaFilter=b.dataset.v;$('#alpha-wrap').innerHTML=alphaBarHtml(S.ingredients,S.sortIng,S.qi,S.alphaFilter,'alpha');$('#ing-list').innerHTML=ingRows();break;
+    case'rec-alpha':S.recAlphaFilter=b.dataset.v;$('#rec-alpha-wrap').innerHTML=alphaBarHtml(S.recipes,S.sortRec,S.qr,S.recAlphaFilter,'rec-alpha');$('#rec-list').innerHTML=recCards();break;
+    case'sample':loadSample();break;
+    case'rec-open':S.open=id;S.mult=1;S.editing=false;render();scrollTo(0,0);break;
+    case'rec-back':S.open=null;render();break;
+    case'rec-new':S.draft=newDraft();S.open=S.draft.id;S.editing=true;render();scrollTo(0,0);break;
+    case'rec-edit':
+      S.draft=newDraft(findR(S.open));
+      S.draft.lines.forEach(l=>l.qty=String(l.qty).replace('.',','));
+      S.editing=true;render();scrollTo(0,0);break;
+    case'rec-dup':{
+      const r=newDraft(findR(S.open));
+      r.id=uid();r.name+=' (kopya)';
+      S.recipes.push(r);persist();S.open=r.id;render();break}
+    case'rec-del':{
+      const r=findR(S.open);
+      if(await ask(`"${r.name}" reçetesi silinsin mi?`,'Sil')){
+        S.recipes=S.recipes.filter(x=>x.id!==r.id);
+        saveLocal();S.open=null;render();flash('Silindi');
+      }break}
+    case'ymode':
+      if(S.draft){
+        S.draft.yieldMode=b.dataset.v;
+        if(b.dataset.v==='gram'&&!num(S.draft.kapGram))S.draft.kapGram='';
+        render();
+      }break;
+    case'mult':setMult(num(b.dataset.v));break;
+    case'ln-add':S.draft.lines.push({kind:'',ref:'',qty:'',unit:'g'});$('#lines').innerHTML=linesHtml();updateLive();break;
+    case'ln-del':S.draft.lines.splice(+b.dataset.i,1);$('#lines').innerHTML=linesHtml();updateLive();break;
+    case'edit-save':saveDraft();break;
+    case'edit-cancel':S.editing=false;S.draft=null;if(!findR(S.open))S.open=null;render();break;
+    case'exp-ing-x':doExport('x',true,[],'Malzemeler');break;
+    case'exp-ing-p':doExport('p',true,[],'Malzemeler');break;
+    case'exp-rec-x':{const r=findR(S.open);doExport('x',false,[{r,m:S.mult}],r.name+(S.mult!==1?' x'+S.mult:''));break}
+    case'exp-rec-p':{const r=findR(S.open);doExport('p',false,[{r,m:S.mult}],r.name+(S.mult!==1?' x'+S.mult:''));break}
+    case'exp-all-x':doExport('x',true,itemsAll(),'Mutfak maliyet');break;
+    case'exp-all-p':doExport('p',true,itemsAll(),'Mutfak maliyet');break;
+    case'io-open':S.pendingImport=null;$('#imp-area').innerHTML='';$('#imp-file').value='';$('#io-ov').classList.add('on');break;
+    case'io-close':$('#io-ov').classList.remove('on');break;
+    case'backup-export':exportJsonBackup();break;
+    case'backup-pick':$('#imp-file').click();break;
+    case'backup-merge':await applyImport('merge');break;
+    case'backup-replace':await applyImport('replace');break;
+  }
+});
+
+$('#io-ov').addEventListener('click',e=>{if(e.target.id==='io-ov')$('#io-ov').classList.remove('on')});
+$('#imp-file').addEventListener('change',e=>handleImportFile(e.target.files?.[0]));
+
+function setMult(v){
+  if(!(v>0))return;S.mult=v;
+  const r=findR(S.open);if(!r)return;
+  $('#calc').innerHTML=calcHtml(r);
+  $('#sale').innerHTML=saleHtml(r);
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',num(c.dataset.v)===v));
+}
+
+document.addEventListener('change',e=>{
+  if(e.target.id==='i-sort'){
+    S.sortIng=e.target.value;
+    S.alphaFilter='';
+    $('#alpha-wrap').innerHTML=alphaBarHtml(S.ingredients,S.sortIng,S.qi,S.alphaFilter,'alpha');
+    $('#ing-list').innerHTML=ingRows();
+  }
+  if(e.target.id==='r-sort'){
+    S.sortRec=e.target.value;
+    S.recAlphaFilter='';
+    $('#rec-alpha-wrap').innerHTML=alphaBarHtml(S.recipes,S.sortRec,S.qr,S.recAlphaFilter,'rec-alpha');
+    $('#rec-list').innerHTML=recCards();
+  }
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(['i-qty','i-unit','i-price'].includes(t.id))ingPrev();
+  if(t.id==='i-q'){
+    S.qi=t.value;
+    $('#alpha-wrap').innerHTML=alphaBarHtml(S.ingredients,S.sortIng,S.qi,S.alphaFilter,'alpha');
+    $('#ing-list').innerHTML=ingRows();
+  }
+  if(t.id==='r-q'){
+    S.qr=t.value;
+    $('#rec-alpha-wrap').innerHTML=alphaBarHtml(S.recipes,S.sortRec,S.qr,S.recAlphaFilter,'rec-alpha');
+    $('#rec-list').innerHTML=recCards();
+  }
+  if(t.id==='mult-c'){const v=num(t.value);if(v>0)setMult(v)}
+  if(t.id==='det-saleprice'){
+    const r=findR(S.open);
+    if(r){
+      r.salePrice=num(t.value);
+      if(r.salePrice>0){
+        r.margin=0;
+        const mgEl=$('#margin');if(mgEl)mgEl.value='';
+      }
+      $('#sale').innerHTML=saleHtml(r);
+      persistSoon('rec-'+r.id);
+    }
+  }
+  if(t.id==='margin'){
+    const r=findR(S.open);
+    if(r){
+      r.margin=num(t.value);
+      if(r.margin>0){
+        r.salePrice=0;
+        const spEl=$('#det-saleprice');if(spEl)spEl.value='';
+      }
+      $('#sale').innerHTML=saleHtml(r);
+      persistSoon('rec-'+r.id);
+    }
+  }
+  if(t.dataset.f&&S.draft){
+    S.draft[t.dataset.f]=t.value;
+    if(['yield','kapGram','netGram'].includes(t.dataset.f))updateLive();
+  }
+  const ln=t.closest&&t.closest('.ln');
+  if(ln&&S.draft){
+    const l=S.draft.lines[+ln.dataset.i],k=t.dataset.k;
+    if(k==='ref'){
+      if(!t.value){l.kind='';l.ref=''}
+      else{l.kind='ing';l.ref=t.value.slice(2);l.unit=unitsFor(l)[0]}
+      $('#lines').innerHTML=linesHtml();
+    }else if(k==='qty')l.qty=t.value;
+    else if(k==='unit')l.unit=t.value;
+    updateLive();
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&['i-name','i-qty','i-price'].includes(e.target.id)){e.preventDefault();saveIng(false)}
+  if(e.key==='Escape'){$('#io-ov').classList.remove('on');$('#ov').classList.remove('on')}
+});
+
+function loadSample(){
+  const mk=(name,buyQty,buyUnit,price)=>({id:uid(),name,buyQty,buyUnit,price});
+  const ings=[
+    mk('Un',1,'kg',42),
+    mk('Toz şeker',1,'kg',38),
+    mk('Tereyağı',500,'g',210),
+    mk('Yumurta',30,'adet',150),
+    mk('Süt',1,'L',32),
+    mk('Bitter çikolata',1,'kg',380)
+  ];
+  const r={
+    id:uid(),
+    name:'Sade kurabiye',
+    desc:'Örnek reçete. 1 kap gramajı ve satış fiyatı örneği.',
+    yieldMode:'gram',
+    yield:10,
+    kapGram:120,
+    netGram:0,
+    salePrice:35,
+    margin:0,
+    steps:'Yağ ve şekeri çırpın.\nYumurtayı ekleyin, unu yedirin.\nŞekil verip 170 derecede 15 dakika pişirin.',
+    lines:[
+      {kind:'ing',ref:ings[0].id,qty:300,unit:'g'},
+      {kind:'ing',ref:ings[1].id,qty:100,unit:'g'},
+      {kind:'ing',ref:ings[2].id,qty:150,unit:'g'},
+      {kind:'ing',ref:ings[3].id,qty:1,unit:'adet'}
+    ]
+  };
+  S.ingredients.push(...ings);
+  S.recipes.push(r);
+  saveLocal();
+  render();
+  flash('Örnek veriler yüklendi');
+}
+
+/* ---------- Başlangıç ---------- */
+(function start(){
+  const loc=loadLocal();
+  if(loc){
+    S.ingredients=loc.ingredients||[];
+    S.recipes=loc.recipes||[];
+  }
+  render();
+})();
+</script>
+</body>
+</html>
